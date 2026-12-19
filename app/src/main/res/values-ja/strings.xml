@@ -48,7 +48,6 @@
     <string name="copy_result">コピー</string>
     <string name="clean_title">リンクをきれいにする</string>
     <string name="clean_offline">通信せずに追跡パラメータを取り除きます。リンクは自動では開きません。</string>
-    <string name="clean_single_link">HTTPまたはHTTPSのリンクを1つだけ共有してください。</string>
     <string name="clean_unchanged">変更なし。未対応や保護が必要なリンクはそのまま残します。</string>
     <string name="clean_original">元のリンク</string>
     <string name="clean_result">除去後のリンク</string>

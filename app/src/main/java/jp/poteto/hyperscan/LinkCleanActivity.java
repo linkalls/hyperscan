@@ -63,7 +63,8 @@ public final class LinkCleanActivity extends Activity {
         title(box,getString(R.string.clean_offline),14,MUTED,false);
         String link=oneUrl(getIntent());
         if(link==null) {
-            title(box,getString(R.string.clean_single_link),17,TEXT,false);
+            finish();
+            return;
         } else {
             var result=clean(this,link);
             if(result.changed()) {
@@ -80,7 +81,7 @@ public final class LinkCleanActivity extends Activity {
     private static String oneUrl(Intent intent) {
         if(intent==null)return null;
         String action=intent.getAction();
-        if(!REVIEW.equals(action) && !(Intent.ACTION_SEND.equals(action) && "text/plain".equals(intent.getType())))return null;
+        if(!REVIEW.equals(action))return null;
         try {
             CharSequence share=intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
             if (share==null || share.length()>8192)return null;
