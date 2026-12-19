@@ -1,0 +1,17 @@
+.gradle/
+.idea/
+local.properties
+build/
+out/
+host-build/
+*.apk
+*.aab
+*.jks
+*.p12
+*.keystore
+*.key
+*.pem
+.env
+*.idsig
+signing/
+out-lite/

@@ -1,0 +1,2 @@
+640x480: exact same payload or miss on all 540 frames; 216 decoded.
+1280x720: exact same payload or miss on all 540 frames; 212 decoded.

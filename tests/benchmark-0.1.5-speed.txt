@@ -1,0 +1,6 @@
+bright centered 216px direct 720/720 (quick 720), median 0.904 -> 0.050 ms, p95 1.412 -> 0.088 ms
+bright centered 320px direct 720/720 (quick 720), median 0.979 -> 0.056 ms, p95 1.390 -> 0.106 ms
+bright centered 216px heap 720/720 (quick 720), median 0.941 -> 0.051 ms, p95 1.315 -> 0.102 ms
+bright off-center 216px direct 720/720 (quick 240), median 0.907 -> 0.925 ms, p95 3.835 -> 3.601 ms
+bright centered dense 216px direct 720/720 (quick 480), median 2.347 -> 0.096 ms, p95 3.828 -> 2.753 ms
+bright centered dense 320px direct 720/720 (quick 400), median 0.918 -> 0.147 ms, p95 1.307 -> 1.398 ms

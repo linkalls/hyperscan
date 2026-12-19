@@ -1,0 +1,16 @@
+bright: 36→36/36, first 1→1, median 0.40→0.39 ms, p95 0.51→0.63 ms
+dark, low contrast: 12→12/36, first 1→1, median 4.54→4.81 ms, p95 22.10→21.67 ms
+dark, noisy: 20→20/36, first 1→1, median 4.49→4.48 ms, p95 26.34→25.10 ms
+slanted mild: 36→36/36, first 1→1, median 1.27→0.42 ms, p95 2.07→0.97 ms
+squeezed: 6→6/36, first 1→1, median 2.62→2.75 ms, p95 19.92→19.49 ms
+rotated: 36→36/36, first 1→1, median 1.48→1.95 ms, p95 1.74→2.35 ms
+projective mild: 36→36/36, first 1→1, median 4.32→4.74 ms, p95 5.11→5.33 ms
+slanted moderate: 6→6/36, first 1→1, median 2.64→2.91 ms, p95 17.85→18.41 ms
+slanted steep: 6→6/36, first 1→1, median 2.48→2.83 ms, p95 17.13→27.72 ms
+slanted extreme: 0→0/36, first 0→0, median 2.63→2.93 ms, p95 15.03→14.32 ms
+dark + mild slant: 24→24/36, first 1→1, median 2.76→3.01 ms, p95 16.97→17.73 ms
+dark + slanted: 0→0/36, first 0→0, median 2.64→2.70 ms, p95 30.33→28.45 ms
+dense slanted: 6→6/36, first 1→1, median 2.64→2.90 ms, p95 18.98→18.26 ms
+dense dark slanted: 0→0/36, first 0→0, median 2.63→2.89 ms, p95 26.68→28.68 ms
+dense dark slanted larger: 6→6/36, first 1→1, median 2.79→2.78 ms, p95 22.87→21.86 ms
+no QR dark: 36→36/36, first 1→1, median 2.59→2.65 ms, p95 26.86→27.17 ms
