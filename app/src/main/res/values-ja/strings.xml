@@ -45,4 +45,5 @@
     <string name="google_row">Google Play開発者サービスの確認画面が出ます</string>
     <string name="back">戻る</string>
     <string name="selected">選択中</string>
+    <string name="copy_result">コピー</string>
 </resources>

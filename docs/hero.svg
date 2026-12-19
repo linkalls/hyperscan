@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 248" role="img" aria-labelledby="title desc">
+  <title id="title">HyperScan</title>
+  <desc id="desc">A quiet, local-first QR scanner for Android</desc>
+  <rect x="1" y="1" width="958" height="246" rx="35" fill="#141a16" stroke="#424d43" stroke-width="2"/>
+  <path d="M692 1h232a35 35 0 0 1 35 35v176a35 35 0 0 1-35 35H692z" fill="#202b21"/>
+  <path d="M701 46h222m-222 39h222m-222 39h222m-222 39h222m-222 39h222M730 18v212m40-212v212m40-212v212m40-212v212m40-212v212" fill="none" stroke="#344335" stroke-width="1"/>
+  <rect x="744" y="56" width="132" height="132" rx="26" fill="#152018" stroke="#354736"/>
+  <path d="M773 102v-11q0-8 8-8h13m33 0h13q8 0 8 8v11m-75 41v11q0 8 8 8h13m33 0h13q8 0 8-8v-11" fill="none" stroke="#dcf7a6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M804 109h12v12h-12zm18 0h7v7h-7zm-26 17h9v9h-9zm16 3h15v10h-15z" fill="#dcf7a6"/>
+  <rect x="51" y="44" width="168" height="32" rx="16" fill="#293a29"/>
+  <text x="69" y="65" fill="#dcf7a6" font-family="system-ui,sans-serif" font-size="14" font-weight="650" letter-spacing="2">ANDROID • QR</text>
+  <text x="50" y="140" fill="#f5f6f1" font-family="system-ui,sans-serif" font-size="65" font-weight="750" letter-spacing="-2">HyperScan</text>
+  <text x="53" y="181" fill="#bdc9bf" font-family="system-ui,sans-serif" font-size="22">Point. Read. Decide what to open.</text>
+</svg>

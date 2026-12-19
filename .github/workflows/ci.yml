@@ -1,0 +1,47 @@
+name: Android CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          java-version: '21'
+          distribution: temurin
+      - run: scripts/fetch-build-sdk.sh "$RUNNER_TEMP/hyperscan-sdk"
+      - name: Build with a throwaway key and test release guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          keydir="$(mktemp -d "$RUNNER_TEMP/hyperscan-ci-key.XXXXXXXX")"
+          trap 'rm -rf "$keydir"' EXIT
+          printf '%s\n' 'ci-only-not-a-release-key' > "$keydir/password"
+          keytool -genkeypair -storetype PKCS12 -keystore "$keydir/key.p12" -storepass:file "$keydir/password" \
+            -alias hyperscan -keyalg RSA -keysize 2048 -validity 1 -dname 'CN=HyperScan ephemeral CI key'
+          SDK="$RUNNER_TEMP/hyperscan-sdk" KEYSTORE="$keydir/key.p12" KEY_PASS_FILE="$keydir/password" \
+            APP_ID=jp.poteto.hyperscan OUT_DIR="$RUNNER_TEMP/hyperscan-ci" ./build-apk.sh
+          version="$(sed -nE 's/^[[:space:]]*versionName "([0-9.]+)"[[:space:]]*$/\1/p' app/build.gradle)"
+          apk="$RUNNER_TEMP/hyperscan-ci/HyperScan-$version.apk"
+          cert="$(keytool -J-Duser.language=en -list -v -alias hyperscan -storetype PKCS12 \
+            -keystore "$keydir/key.p12" -storepass:file "$keydir/password" | sed -nE 's/^[[:space:]]*SHA256: ([0-9A-F:]+)$/\1/p')"
+          scripts/verify-release.sh "$RUNNER_TEMP/hyperscan-sdk" "$apk" "$cert" "$version"
+          if scripts/verify-release.sh "$RUNNER_TEMP/hyperscan-sdk" "$apk" "$(printf '%064d' 0)" "$version"; then
+            echo 'Wrong certificate was accepted' >&2; exit 1
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hyperscan-ci-not-for-updates
+          path: ${{ runner.temp }}/hyperscan-ci/HyperScan-*.apk
+          if-no-files-found: error
+          retention-days: 7

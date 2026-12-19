@@ -7,7 +7,15 @@ import java.util.regex.Pattern;
 
 final class ScanRoutes {
     enum Kind { FIDO, INVALID_FIDO, WEB, TEXT }
-    record Route(Kind kind, String target, String label) {}
+    record Route(Kind kind, String target, String label) {
+        String copyValue() {
+            return switch (kind) {
+                case WEB -> target;
+                case TEXT -> label;
+                case FIDO, INVALID_FIDO -> "";
+            };
+        }
+    }
     private static final Pattern FIDO = Pattern.compile("^fido:/[0-9]{1,2048}$", Pattern.CASE_INSENSITIVE);
     static Route classify(String value) {
         String clean = value == null ? "" : value.trim();

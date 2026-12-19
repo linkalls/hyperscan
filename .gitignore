@@ -15,3 +15,5 @@ host-build/
 *.idsig
 signing/
 out-lite/
+
+sdk/

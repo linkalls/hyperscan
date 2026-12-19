@@ -45,4 +45,5 @@
     <string name="google_row">Uses the Google Play services scanner and its notice</string>
     <string name="back">Back</string>
     <string name="selected">Selected</string>
+    <string name="copy_result">Copy</string>
 </resources>

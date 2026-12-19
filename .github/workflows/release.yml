@@ -1,0 +1,93 @@
+name: Signed Android release
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish now (unchecked creates a draft)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: hyperscan-signed-release
+  cancel-in-progress: false
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: release
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          java-version: '21'
+          distribution: temurin
+      - run: scripts/fetch-build-sdk.sh "$RUNNER_TEMP/hyperscan-sdk"
+      - name: Sign stable APK and verify its certificate
+        shell: bash
+        env:
+          RELEASE_KEYSTORE: ${{ secrets.HYPERSCAN_KEYSTORE_BASE64 }}
+          RELEASE_PASSWORD: ${{ secrets.HYPERSCAN_KEYSTORE_PASSWORD }}
+          EXPECTED_CERT: ${{ vars.HYPERSCAN_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          : "${RELEASE_KEYSTORE:?Configure HYPERSCAN_KEYSTORE_BASE64 in the release environment}"
+          : "${RELEASE_PASSWORD:?Configure HYPERSCAN_KEYSTORE_PASSWORD in the release environment}"
+          : "${EXPECTED_CERT:?Configure HYPERSCAN_CERT_SHA256 in the release environment}"
+          umask 077
+          keydir="$(mktemp -d "$RUNNER_TEMP/hyperscan-release-key.XXXXXXXX")"
+          trap 'rm -rf "$keydir"' EXIT
+          printf '%s' "$RELEASE_KEYSTORE" | base64 --decode > "$keydir/key.p12"
+          printf '%s\n' "$RELEASE_PASSWORD" > "$keydir/password"
+          unset RELEASE_KEYSTORE RELEASE_PASSWORD
+          SDK="$RUNNER_TEMP/hyperscan-sdk" KEYSTORE="$keydir/key.p12" KEY_PASS_FILE="$keydir/password" \
+            APP_ID=jp.poteto.hyperscan OUT_DIR="$RUNNER_TEMP/hyperscan-release" ./build-apk.sh
+          version="$(sed -nE 's/^[[:space:]]*versionName "([0-9.]+)"[[:space:]]*$/\1/p' app/build.gradle)"
+          apk="$RUNNER_TEMP/hyperscan-release/HyperScan-$version.apk"
+          scripts/verify-release.sh "$RUNNER_TEMP/hyperscan-sdk" "$apk" "$EXPECTED_CERT" "$version"
+          mkdir "$RUNNER_TEMP/hyperscan-assets"
+          cp "$apk" "$RUNNER_TEMP/hyperscan-assets/"
+          cd "$RUNNER_TEMP/hyperscan-assets"
+          sha256sum -- "HyperScan-$version.apk" > SHA256SUMS.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: signed-hyperscan
+          path: ${{ runner.temp }}/hyperscan-assets/
+          if-no-files-found: error
+          retention-days: 7
+  release:
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: signed-hyperscan
+          path: ${{ runner.temp }}/hyperscan-assets
+      - name: Create release without replacing an existing tag
+        working-directory: ${{ runner.temp }}/hyperscan-assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(HyperScan-*.apk)
+          [[ "${#files[@]}" == 1 && "${files[0]}" =~ ^HyperScan-([0-9]+[.][0-9]+[.][0-9]+)[.]apk$ ]] || exit 1
+          version="${BASH_REMATCH[1]}"
+          tag="v$version"
+          sha256sum -c SHA256SUMS.txt
+          git_refs="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq '.[].ref')"
+          if grep -qx "refs/tags/$tag" <<<"$git_refs" || gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release or tag already exists: $tag" >&2; exit 1
+          fi
+          draft=(--draft)
+          if [[ "$PUBLISH" == true ]]; then draft=(); fi
+          gh release create "$tag" "${files[0]}" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "HyperScan $version" --generate-notes "${draft[@]}"

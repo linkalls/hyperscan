@@ -9,6 +9,7 @@ import android.app.StatusBarManager;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.ClipData;
+import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -36,7 +37,7 @@ public final class ScanActivity extends Activity implements SurfaceHolder.Callba
     private ImageView resultIcon;
     private View scannerActions;
     private Finder finder;
-    private Button action, torchButton;
+    private Button action, torchButton, copyButton;
     private ImageButton optionsButton;
     private boolean googleRunning;
     private volatile boolean sheetOpen;
@@ -257,9 +258,17 @@ public final class ScanActivity extends Activity implements SurfaceHolder.Callba
             if (route!=null && route.kind()==ScanRoutes.Kind.TEXT) showText();
             else openResult();
         });
+        LinearLayout secondary=new LinearLayout(this);
+        LinearLayout.LayoutParams secondaryParams=new LinearLayout.LayoutParams(-1,-2);
+        secondaryParams.topMargin=dp(7);resultCard.addView(secondary,secondaryParams);
+        copyButton=button(getString(R.string.copy_result),false,14);
+        LinearLayout.LayoutParams copyParams=new LinearLayout.LayoutParams(0,-2,1);
+        copyParams.setMarginEnd(dp(6));
+        secondary.addView(copyButton,copyParams);
+        copyButton.setOnClickListener(v -> copyResult());
         Button retry=button(getString(R.string.again),false,14);
-        LinearLayout.LayoutParams retryParams=new LinearLayout.LayoutParams(-1,-2);
-        retryParams.topMargin=dp(7);resultCard.addView(retry,retryParams);
+        LinearLayout.LayoutParams retryParams=new LinearLayout.LayoutParams(0,-2,1);
+        secondary.addView(retry,retryParams);
         retry.setOnClickListener(v -> resetScan());
 
         top.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->finder.fit(b,bottom.getTop()));
@@ -406,13 +415,25 @@ public final class ScanActivity extends Activity implements SurfaceHolder.Callba
 
     private void showText() {
         if(route==null || route.kind()!=ScanRoutes.Kind.TEXT || route.label().isEmpty())return;
-        String value=route.label();
-        new AlertDialog.Builder(this).setTitle(R.string.kind_text).setMessage(value)
-            .setNegativeButton(R.string.close,null).setPositiveButton(R.string.copy_text,(dialog,which)->{
-                ClipboardManager clipboard=getSystemService(ClipboardManager.class);
-                if (clipboard!=null) clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.kind_text),value));
-                if(Build.VERSION.SDK_INT<33)Toast.makeText(this,R.string.copied,Toast.LENGTH_SHORT).show();
-            }).show();
+        new AlertDialog.Builder(this).setTitle(R.string.kind_text).setMessage(route.label())
+            .setNegativeButton(R.string.close,null).setPositiveButton(R.string.copy_result,(dialog,which)->copyResult())
+            .show();
+    }
+
+    private void copyResult() {
+        if(route==null)return;
+        String value=route.copyValue();
+        if(value.isEmpty())return;
+        ClipboardManager clipboard=getSystemService(ClipboardManager.class);
+        if(clipboard==null)return;
+        ClipData clip=ClipData.newPlainText(getString(R.string.detected),value);
+        if(Build.VERSION.SDK_INT>=33) {
+            PersistableBundle metadata=new PersistableBundle();
+            metadata.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE,true);
+            clip.getDescription().setExtras(metadata);
+        }
+        clipboard.setPrimaryClip(clip);
+        if(Build.VERSION.SDK_INT<33)Toast.makeText(this,R.string.copied,Toast.LENGTH_SHORT).show();
     }
 
     private TextView text(String content, int size, int color) {
@@ -864,6 +885,7 @@ public final class ScanActivity extends Activity implements SurfaceHolder.Callba
                 if(result.label().isEmpty())action.setVisibility(View.GONE);
             }
         }
+        copyButton.setVisibility(result.copyValue().isEmpty()?View.GONE:View.VISIBLE);
         resultIcon.setImageResource(icon);
         hint.setVisibility(View.GONE);
         scannerActions.setVisibility(View.GONE);
