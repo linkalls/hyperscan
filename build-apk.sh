@@ -28,8 +28,8 @@ sed -i 's/${scanLabel}/'"$label"'/g' "$O/AndroidManifest.xml"
 "$BT/aapt2" compile --dir "$M/res" -o "$O/res.zip"
 "$BT/aapt2" link --manifest "$O/AndroidManifest.xml" -I "$ANDROID" --min-sdk-version 30 --target-sdk-version 36 --version-code "$code" --version-name "$build_version" --custom-package jp.poteto.hyperscan --java "$O/gen" -A "$M/assets" -o "$O/base.apk" "$O/res.zip"
 java -m jdk.compiler/com.sun.tools.javac.Main -source 17 -target 17 -proc:none -cp "$ANDROID:$ZX" -d "$O/classes" $(find "$M/java" "app/src/offline/java" "$O/gen" -name '*.java')
-java -m jdk.compiler/com.sun.tools.javac.Main -source 17 -target 17 -cp "$O/classes:$ZX" -d "$O/classes-test" tests/{Smoke,FrameSmoke,FastSmoke,StartupSmoke,ClipboardSmoke}.java
-for name in Smoke FrameSmoke FastSmoke StartupSmoke ClipboardSmoke; do java -cp "$O/classes:$O/classes-test:$ZX" jp.poteto.hyperscan.$name; done
+java -m jdk.compiler/com.sun.tools.javac.Main -source 17 -target 17 -cp "$O/classes:$ZX" -d "$O/classes-test" tests/{Smoke,FrameSmoke,FastSmoke,StartupSmoke,ClipboardSmoke,LinkCleanerSmoke}.java
+for name in Smoke FrameSmoke FastSmoke StartupSmoke ClipboardSmoke LinkCleanerSmoke; do java -cp "$O/classes:$O/classes-test:$ZX" jp.poteto.hyperscan.$name; done
 (cd "$O/classes" && zip -qr ../app.jar .)
 R8=${R8_JAR:-"$SDK/r8.jar"}
 test -f "$R8" || { echo "Set R8_JAR to the official R8 jar" >&2; exit 2; }

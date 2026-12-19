@@ -8,9 +8,6 @@ import android.app.LocaleManager;
 import android.app.StatusBarManager;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
-import android.content.ClipData;
-import android.content.ClipDescription;
-import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.*;
@@ -37,7 +34,8 @@ public final class ScanActivity extends Activity implements SurfaceHolder.Callba
     private ImageView resultIcon;
     private View scannerActions;
     private Finder finder;
-    private Button action, torchButton, copyButton;
+    private Button action, torchButton, copyButton, cleanButton;
+    private String selectedWebUrl;
     private ImageButton optionsButton;
     private boolean googleRunning;
     private volatile boolean sheetOpen;
@@ -258,6 +256,14 @@ public final class ScanActivity extends Activity implements SurfaceHolder.Callba
             if (route!=null && route.kind()==ScanRoutes.Kind.TEXT) showText();
             else openResult();
         });
+        cleanButton=button(getString(R.string.clean_title),false,14);
+        LinearLayout.LayoutParams cleanParams=new LinearLayout.LayoutParams(-1,-2);
+        cleanParams.topMargin=dp(7);resultCard.addView(cleanButton,cleanParams);
+        cleanButton.setVisibility(View.GONE);
+        cleanButton.setOnClickListener(v->{
+            if(route!=null && route.kind()==ScanRoutes.Kind.WEB) LinkCleanActivity.review(this,route.target());
+        });
+
         LinearLayout secondary=new LinearLayout(this);
         LinearLayout.LayoutParams secondaryParams=new LinearLayout.LayoutParams(-1,-2);
         secondaryParams.topMargin=dp(7);resultCard.addView(secondary,secondaryParams);
@@ -326,7 +332,10 @@ public final class ScanActivity extends Activity implements SurfaceHolder.Callba
         renderSettings(body);
         dialog.setContentView(insetBox);
         dialog.setCanceledOnTouchOutside(true);
-        dialog.setOnDismissListener(d->{ settingsSheet=null; sheetOpen=false; });
+        dialog.setOnDismissListener(d->{
+            settingsSheet=null; sheetOpen=false;
+            if(route!=null && route.kind()==ScanRoutes.Kind.WEB)show(route);
+        });
         Window win=dialog.getWindow();
         if(win!=null) {
             win.setBackgroundDrawableResource(android.R.color.transparent);
@@ -350,10 +359,29 @@ public final class ScanActivity extends Activity implements SurfaceHolder.Callba
                 ()->{body.removeAllViews();showLanguage(body);});
         sheetRow(body,getString(R.string.add_tile),getString(R.string.tile_row),R.drawable.ic_tile,false,
                 ()->{closeOptions();requestTile();});
+        sheetRow(body,getString(R.string.clean_title),getString(R.string.clean_settings_row),R.drawable.ic_link,false,
+                ()->showCleanerSettings(body));
         if (GoogleScan.availableBuild() && route==null && !googleRunning) {
             sheetRow(body,getString(R.string.google_compare),getString(R.string.google_row),R.drawable.ic_scan,false,
                     ()->{closeOptions();launchGoogleScan();});
         }
+    }
+
+    private void showCleanerSettings(LinearLayout body) {
+        body.removeAllViews();
+        sheetHeader(body,R.string.clean_title,R.string.clean_settings_hint,true);
+        var prefs=LinkCleanActivity.prefs(this);
+        cleanerSetting(body,R.string.clean_trackers,LinkCleanActivity.TRACKING,prefs.getBoolean(LinkCleanActivity.TRACKING,true));
+        cleanerSetting(body,R.string.clean_affiliates,LinkCleanActivity.AFFILIATE,prefs.getBoolean(LinkCleanActivity.AFFILIATE,true));
+        cleanerSetting(body,R.string.clean_auto,LinkCleanActivity.AUTO,prefs.getBoolean(LinkCleanActivity.AUTO,false));
+    }
+
+    private void cleanerSetting(LinearLayout body,int label,String key,boolean value) {
+        var row=sheetRow(body,getString(label),getString(value?R.string.option_on:R.string.option_off),0,value,()->{
+            LinkCleanActivity.prefs(this).edit().putBoolean(key,!value).apply();
+            showCleanerSettings(body);
+        });
+        row.setStateDescription(getString(value?R.string.option_on:R.string.option_off));
     }
 
     private void sheetHeader(LinearLayout body,int title,int subtitle,boolean back) {
@@ -422,18 +450,7 @@ public final class ScanActivity extends Activity implements SurfaceHolder.Callba
 
     private void copyResult() {
         if(route==null)return;
-        String value=route.copyValue();
-        if(value.isEmpty())return;
-        ClipboardManager clipboard=getSystemService(ClipboardManager.class);
-        if(clipboard==null)return;
-        ClipData clip=ClipData.newPlainText(getString(R.string.detected),value);
-        if(Build.VERSION.SDK_INT>=33) {
-            PersistableBundle metadata=new PersistableBundle();
-            metadata.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE,true);
-            clip.getDescription().setExtras(metadata);
-        }
-        clipboard.setPrimaryClip(clip);
-        if(Build.VERSION.SDK_INT<33)Toast.makeText(this,R.string.copied,Toast.LENGTH_SHORT).show();
+        LinkCleanActivity.copy(this,route.kind()==ScanRoutes.Kind.WEB?selectedWebUrl:route.copyValue());
     }
 
     private TextView text(String content, int size, int color) {
@@ -847,6 +864,8 @@ public final class ScanActivity extends Activity implements SurfaceHolder.Callba
 
     private void show(ScanRoutes.Route result) {
         route=result;
+        selectedWebUrl=null;
+        cleanButton.setVisibility(View.GONE);
         action.setVisibility(View.VISIBLE);
         resultDetail.setVisibility(View.VISIBLE);
         resultDetail.setTextColor(MUTED);
@@ -874,7 +893,11 @@ public final class ScanActivity extends Activity implements SurfaceHolder.Callba
                 icon=R.drawable.ic_link;
                 resultType.setText(R.string.kind_web);
                 output.setText(result.label());
-                resultDetail.setText(R.string.web_explain);
+                var cleaned=LinkCleanActivity.clean(this,result.target());
+                boolean auto=cleaned.changed()&&LinkCleanActivity.prefs(this).getBoolean(LinkCleanActivity.AUTO,false);
+                selectedWebUrl=auto?cleaned.cleaned():result.target();
+                resultDetail.setText(auto?R.string.clean_applied:R.string.web_explain);
+                if(cleaned.changed()) cleanButton.setVisibility(View.VISIBLE);
                 action.setText(R.string.open_link);
             }
             case TEXT -> {
@@ -893,7 +916,7 @@ public final class ScanActivity extends Activity implements SurfaceHolder.Callba
         finder.result(true);
     }
     private void resetScan() {
-        route=null;resultPending=false; output.setText("");resultDetail.setText("");
+        route=null;selectedWebUrl=null;resultPending=false; output.setText("");resultDetail.setText("");
         resultCard.setVisibility(View.GONE);
         scannerActions.setVisibility(View.VISIBLE);
         hint.setVisibility(View.VISIBLE);
@@ -911,7 +934,7 @@ public final class ScanActivity extends Activity implements SurfaceHolder.Callba
     }
     private void openResult() {
         if (route==null || route.target().isEmpty()) return;
-        Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(route.target()));
+        Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(route.kind()==ScanRoutes.Kind.WEB?selectedWebUrl:route.target()));
         if (route.kind()==ScanRoutes.Kind.WEB) view.addCategory(Intent.CATEGORY_BROWSABLE);
         try {
             Intent launch=view;

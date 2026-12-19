@@ -19,6 +19,13 @@
 
 **実機情報：** Xiaomi 17T Proでデバイス間のパスキー認証に成功した報告あり。すべての端末・認証アプリの組み合わせを保証するものではありません。
 
+### リンクをきれいにする
+
+QRの読み取り結果かAndroidの共有メニューから開けます。元のリンクと除去後のリンクを別々にコピーできます。
+対象は `utm_*`・`gclid`・`fbclid` などの既知の追跡パラメータと、一部のAmazon商品URLの `tag`・`linkCode`。
+自動適用は既定でオフです。署名・ログイン・決済と判別したリンクや既知の経由リンクは変更しません。
+短縮URLの展開は行わず、通信も必要ありません。共有メニューではHTTP(S)のリンクを1つだけ受け付けます。
+
 ### インストール
 
 公開版は [Releases](https://github.com/linkalls/hyperscan/releases) に置きます。まだ公開されていない場合、ActionsのAPKは検証用で、毎回異なる鍵を使います。公開版の上書き更新には使わないでください。Android 11以上に対応。
@@ -35,6 +42,8 @@
 ## English
 
 **A lightweight alternative to the stock HyperOS QR reader.** Scan on-device, open or copy web links, and inspect or copy plain text without opening another app. For `FIDO:/` codes, tap once to hand off to a compatible installed authenticator. Passkey QR data is not displayed or copied. A Xiaomi 17T Pro user reported a successful cross-device passkey sign-in.
+
+Clean known tracking parameters and select Amazon affiliate tags from QR results or Android’s share sheet. Copy the original or cleaned URL. Automatic use after scanning is off by default. It does not expand short links.
 
 The offline release has no Internet permission, scan history, or background scanner. Add HyperScan’s own Quick Settings tile, or open the app directly. Settings support English and Japanese. The optional Google comparison flavor uses Google Play services' UI and may show its own notice; it is not part of the offline release.
 

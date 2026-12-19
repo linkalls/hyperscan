@@ -46,4 +46,20 @@
     <string name="back">戻る</string>
     <string name="selected">選択中</string>
     <string name="copy_result">コピー</string>
+    <string name="clean_title">リンクをきれいにする</string>
+    <string name="clean_offline">通信せずに追跡パラメータを取り除きます。リンクは自動では開きません。</string>
+    <string name="clean_single_link">HTTPまたはHTTPSのリンクを1つだけ共有してください。</string>
+    <string name="clean_unchanged">変更なし。未対応や保護が必要なリンクはそのまま残します。</string>
+    <string name="clean_original">元のリンク</string>
+    <string name="clean_result">除去後のリンク</string>
+    <string name="copy_clean">除去後をコピー</string>
+    <string name="copy_original">元のリンクをコピー</string>
+    <string name="clean_settings_row">追跡・アフィリエイトタグ・自動除去</string>
+    <string name="clean_settings_hint">除去は端末内で行います。初期設定では、結果を見てから選べます。</string>
+    <string name="clean_trackers">追跡パラメータを除去</string>
+    <string name="clean_affiliates">既知のAmazonアフィリエイトタグを除去</string>
+    <string name="clean_auto">QR読み取り後に自動で除去済みリンクを使う</string>
+    <string name="option_on">オン</string>
+    <string name="option_off">オフ</string>
+    <string name="clean_applied">自動除去がオンです。開く・コピーには除去後のリンクを使います。</string>
 </resources>

@@ -46,4 +46,20 @@
     <string name="back">Back</string>
     <string name="selected">Selected</string>
     <string name="copy_result">Copy</string>
+    <string name="clean_title">Clean link</string>
+    <string name="clean_offline">Remove known tracking parameters without connecting to the Internet. Nothing opens automatically.</string>
+    <string name="clean_single_link">Share one HTTP or HTTPS link to clean it.</string>
+    <string name="clean_unchanged">No changes. Unknown or protected links are kept as-is.</string>
+    <string name="clean_original">Original link</string>
+    <string name="clean_result">Cleaned link</string>
+    <string name="copy_clean">Copy cleaned link</string>
+    <string name="copy_original">Copy original link</string>
+    <string name="clean_settings_row">Affiliate tags, trackers, and QR defaults</string>
+    <string name="clean_settings_hint">Cleaning is local. By default you choose when to apply it.</string>
+    <string name="clean_trackers">Remove tracking parameters</string>
+    <string name="clean_affiliates">Remove known Amazon affiliate tags</string>
+    <string name="clean_auto">Automatically use cleaned links after scanning</string>
+    <string name="option_on">On</string>
+    <string name="option_off">Off</string>
+    <string name="clean_applied">Cleaning is on. Open and Copy will use the cleaned link.</string>
 </resources>

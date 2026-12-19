@@ -8,8 +8,8 @@ android {
     minSdk 30
     targetSdk 36
     manifestPlaceholders = [scanLabel: "HyperScan"]
-    versionCode 13
-    versionName "0.1.12"
+    versionCode 14
+    versionName "0.1.13"
   }
   flavorDimensions += "scanner"
   productFlavors {
