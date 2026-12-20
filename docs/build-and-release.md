@@ -68,7 +68,9 @@ gh secret set HYPERSCAN_KEYSTORE_PASSWORD --env release --repo linkalls/hypersca
    ready. Checking **publish** creates a public release immediately instead.
    An existing tag or release of that version is never replaced.
 
-Design previews and standalone stable releases use different app IDs.
+All variants display **HyperScan** in Android. The separate comparison builds
+keep their existing app IDs and filename suffixes so they do not overwrite
+the stable install. Design previews and standalone stable releases use different app IDs.
 Old previews can stay installed. If an older build already uses the stable
 app ID with a different certificate, Android cannot update it in place.
 PR CI uses a disposable signer that must never be used for releases.
