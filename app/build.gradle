@@ -7,9 +7,8 @@ android {
     applicationId "jp.poteto.hyperscan"
     minSdk 30
     targetSdk 36
-    manifestPlaceholders = [scanLabel: "HyperScan"]
-    versionCode 15
-    versionName "0.1.14"
+    versionCode 16
+    versionName "0.1.15"
   }
   flavorDimensions += "scanner"
   productFlavors {
@@ -18,13 +17,11 @@ android {
       dimension "scanner"
       applicationIdSuffix ".designpreview"
       versionNameSuffix "-design"
-      manifestPlaceholders = [scanLabel: "HyperScan Design"]
     }
     google {
       dimension "scanner"
       applicationIdSuffix ".googlepreview2"
       versionNameSuffix "-google"
-      manifestPlaceholders = [scanLabel: "HyperScan Google Preview"]
     }
   }
   buildTypes {
