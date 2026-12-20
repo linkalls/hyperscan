@@ -36,6 +36,8 @@ jobs:
           cert="$(keytool -J-Duser.language=en -list -v -alias hyperscan -storetype PKCS12 \
             -keystore "$keydir/key.p12" -storepass:file "$keydir/password" | sed -nE 's/^[[:space:]]*SHA256: ([0-9A-F:]+)$/\1/p')"
           scripts/verify-release.sh "$RUNNER_TEMP/hyperscan-sdk" "$apk" "$cert" "$version"
+          SDK="$RUNNER_TEMP/hyperscan-sdk" KEYSTORE="$keydir/key.p12" KEY_PASS_FILE="$keydir/password" \
+            APP_ID=jp.poteto.hyperscan.designpreview OUT_DIR="$RUNNER_TEMP/hyperscan-ci-design" ./build-apk.sh
           if scripts/verify-release.sh "$RUNNER_TEMP/hyperscan-sdk" "$apk" "$(printf '%064d' 0)" "$version"; then
             echo 'Wrong certificate was accepted' >&2; exit 1
           fi
