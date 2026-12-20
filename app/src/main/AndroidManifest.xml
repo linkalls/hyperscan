@@ -4,7 +4,7 @@
     <queries>
         <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="fido" /></intent>
     </queries>
-    <application android:label="${scanLabel}" android:icon="@mipmap/ic_launcher" android:theme="@style/Theme.HyperScan" android:allowBackup="false" android:localeConfig="@xml/locales">
+    <application android:label="HyperScan" android:icon="@mipmap/ic_launcher" android:theme="@style/Theme.HyperScan" android:allowBackup="false" android:localeConfig="@xml/locales">
         <activity android:name="jp.poteto.hyperscan.ScanActivity" android:exported="true" android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -12,7 +12,7 @@
             </intent-filter>
         </activity>
         <activity android:name="jp.poteto.hyperscan.LinkCleanActivity" android:label="@string/clean_title" android:exported="false" />
-        <service android:name="jp.poteto.hyperscan.ScanTile" android:label="${scanLabel}" android:icon="@drawable/ic_scan" android:exported="true" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+        <service android:name="jp.poteto.hyperscan.ScanTile" android:label="HyperScan" android:icon="@drawable/ic_scan" android:exported="true" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
         </service>
     </application>
