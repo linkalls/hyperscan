@@ -61,4 +61,16 @@
     <string name="option_on">オン</string>
     <string name="option_off">オフ</string>
     <string name="clean_applied">自動除去がオンです。開く・コピーには除去後のリンクを使います。</string>
+    <string name="allow_camera">カメラを許可</string>
+    <string name="retry_camera">再試行</string>
+    <string name="permit_explain">端末内でQRコードを読み取るため、カメラへのアクセスが必要です。</string>
+    <string name="camera_error_title">カメラを開けません</string>
+    <string name="camera_error_explain">カメラを使用中のアプリを閉じて再試行してください。</string>
+    <string name="clean_action_count">リンクをきれいにする · %1$d件</string>
+    <string name="clean_removed_count">%1$d件のパラメータを除去</string>
+    <string name="clean_summary_auto">自動除去がオン</string>
+    <string name="clean_summary_manual">読み取り結果から選択</string>
+    <string name="clean_trackers_hint">utm_*・gclid・fbclid などの追跡パラメータ</string>
+    <string name="clean_affiliates_hint">対象のAmazon商品ページの tag・linkCode</string>
+    <string name="clean_auto_hint">開く・コピーに除去後のリンクを自動適用</string>
 </resources>
