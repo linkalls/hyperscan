@@ -61,4 +61,16 @@
     <string name="option_on">On</string>
     <string name="option_off">Off</string>
     <string name="clean_applied">Cleaning is on. Open and Copy will use the cleaned link.</string>
+    <string name="allow_camera">Allow camera</string>
+    <string name="retry_camera">Try again</string>
+    <string name="permit_explain">HyperScan needs camera access to scan QR codes on your device.</string>
+    <string name="camera_error_title">Camera unavailable</string>
+    <string name="camera_error_explain">Close other apps using the camera and try again.</string>
+    <string name="clean_action_count">Clean link · %1$d removed</string>
+    <string name="clean_removed_count">%1$d removed</string>
+    <string name="clean_summary_auto">Automatic cleaning on</string>
+    <string name="clean_summary_manual">Choose from scan results</string>
+    <string name="clean_trackers_hint">Strips utm_*, gclid, fbclid, and similar parameters</string>
+    <string name="clean_affiliates_hint">Strips tag and linkCode on supported Amazon pages</string>
+    <string name="clean_auto_hint">Open and Copy use the cleaned link automatically</string>
 </resources>
